@@ -1,7 +1,7 @@
 # Agent Tool Capability Template
 
 A thin, local-first GitHub template for one capability built on
-[`@agent-tool-platform/runtime`](https://github.com/ashergarland/agent-tool-platform/tree/98ec8162fb11d5c04aee9e6f7b3625a472a0180d/packages/runtime).
+[`@agent-tool-platform/runtime`](https://github.com/ashergarland/agent-tool-platform/tree/dbbce0130d468aeb8424d616ea504d03550974d4/packages/runtime).
 It demonstrates one harmless read-only tool over stdio without copying runtime, transport,
 lifecycle, filesystem, process, security, deployment-validation, or release machinery.
 
@@ -117,21 +117,15 @@ npm run openapi:emit
 npm run metadata:validate
 npm run package:smoke
 npm audit --omit=dev --audit-level=high
+npm audit --audit-level=critical
+npm run deployment:validate
+npm run deployment:conformance
+npm run artifact:conformance
 ```
 
-Deployment contract v1 was added after Platform 0.1.2, so declaration validation intentionally uses
-the reviewed source revision rather than copying its schemas or validator:
-
-```bash
-git clone https://github.com/ashergarland/agent-tool-platform.git ../agent-tool-platform
-git -C ../agent-tool-platform checkout --detach 98ec8162fb11d5c04aee9e6f7b3625a472a0180d
-npm --prefix ../agent-tool-platform ci
-npm --prefix ../agent-tool-platform run build
-
-# Set this variable using the syntax for your shell.
-AGENT_TOOL_PLATFORM_CHECKOUT=../agent-tool-platform npm run deployment:validate
-AGENT_TOOL_PLATFORM_CHECKOUT=../agent-tool-platform npm run deployment:conformance
-```
+Deployment-contract validation runs the `agent-tool-validate-deployment` executable and
+`@agent-tool-platform/testkit/deployment` suite from the exact pinned Platform 0.5.0 packages. No
+Platform source checkout or build is needed, and no schema or validator is copied here.
 
 `tests/conformance/platform.test.ts` checks generic Platform behavior. Tests under `tests/unit/`
 and `tests/conformance/profile.test.ts` check capability-owned domain behavior and profile
@@ -141,20 +135,31 @@ truthfulness. Do not copy Platform test suites into this repository.
 consumer, imports its public API, launches the installed stdio entrypoint, and invokes
 `inspect_text`. It publishes nothing and deletes its temporary artifacts.
 
+`npm run artifact:conformance` applies the Platform Local Artifact Execution Contract v1 to the same
+packed tarball. It prepares the archive in fresh temporary consumer roots with the released runtime
+materializer and `runNpmLocalArtifactConformance`. It checks the immutable layout, integrity,
+repeat verification, entrypoint confinement, a clean launch of the declared executable, and
+corruption rejection. It also rejects substituted integrity, unprepared roots, relative roots, and
+permitted lifecycle scripts, and proves a synthetic probe's install scripts never run. The template
+declares no install-time scripts. Dependencies resolve from the public npm registry; no provider is
+contacted.
+
 ## CI and release
 
-The three workflow callers pin Agent Tool Platform commit
-`98ec8162fb11d5c04aee9e6f7b3625a472a0180d`:
+The three workflow callers pin Agent Tool Platform v0.5.0 commit
+`dbbce0130d468aeb8424d616ea504d03550974d4`, matching the exact `0.5.0` runtime and testkit pins:
 
 - CI runs formatting, lint, typecheck, coverage, build, OpenAPI, metadata, package smoke, and the
-  exact deployment-contract checks.
-- Security runs the shared production dependency audit, gitleaks history scan, and CodeQL.
+  deployment-contract checks on Linux with Node.js 22. Local artifact conformance runs on Linux
+  and Windows.
+- Security runs the shared production dependency audit (`high`), full dependency audit
+  (`critical`), gitleaks history scan, and CodeQL.
 - Release accepts normal publication only from stable version tags and uses npm Trusted Publishing.
 
 Do not publish from this template repository. A new capability must deliberately bootstrap its npm
 package and configure the calling `release.yml` as the npm Trusted Publisher before tag releases.
 See the
-[canonical workflow contract](https://github.com/ashergarland/agent-tool-platform/blob/98ec8162fb11d5c04aee9e6f7b3625a472a0180d/docs/capability-workflows.md).
+[canonical workflow contract](https://github.com/ashergarland/agent-tool-platform/blob/dbbce0130d468aeb8424d616ea504d03550974d4/docs/capability-workflows.md).
 
 ## Migrating an existing capability
 
