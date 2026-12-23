@@ -1,8 +1,9 @@
 # Deployment profiles
 
 The canonical public declaration is [`../capability-profiles.json`](../capability-profiles.json).
-It uses Agent Tool Platform deployment contract v1 at revision
-`98ec8162fb11d5c04aee9e6f7b3625a472a0180d`.
+It uses Agent Tool Platform deployment contract v1 from Platform v0.5.0 (revision
+`dbbce0130d468aeb8424d616ea504d03550974d4`). `npm run deployment:validate` and
+`npm run deployment:conformance` run the validator and testkit suite from the exact pinned packages.
 
 ## Local default
 
@@ -50,4 +51,4 @@ general Container Apps, registry, Key Vault, observability, or fleet-deployment 
 is a separate Platform concern.
 
 The full contract and offline validation rules are maintained in
-[Agent Tool Platform](https://github.com/ashergarland/agent-tool-platform/blob/98ec8162fb11d5c04aee9e6f7b3625a472a0180d/docs/deployment-contracts.md).
+[Agent Tool Platform](https://github.com/ashergarland/agent-tool-platform/blob/dbbce0130d468aeb8424d616ea504d03550974d4/docs/deployment-contracts.md).
