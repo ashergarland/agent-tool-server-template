@@ -28,10 +28,20 @@ on its runner.
 
 3. Replace `src/domain/text-inspector.ts`, `src/tools/definitions.ts`, and
    `src/tools/guidance.ts` with the capability's domain behavior. Keep routing cases under
-   `tests/fixtures/` truthful.
+   `tests/fixtures/` truthful. Replace the worked contract in
+   [`docs/capability-specification.md`](docs/capability-specification.md) with the new capability's
+   specifications and acceptance examples.
 4. Run `npm ci`, then the validation commands below.
 
 No generator, registry, monorepo conversion, agent manifest, or host adapter is involved.
+
+`examples/central-registry-entry.json` is local metadata used by the template's metadata checks;
+its `serverMetadata` field is not accepted directly by the standalone discovery catalog. The
+template itself is excluded from that catalog. For an eligible downstream repository, follow the
+[catalog contribution process](https://github.com/ashergarland/agent-tool-server-registry/blob/6fa7d51c1b4186688255905ac7ad3f08c0f377fa/CONTRIBUTING.md)
+instead of submitting this file. That source-discovery catalog is separate from the
+[Platform Capability Registry package](https://github.com/ashergarland/agent-tool-platform/blob/2f49714c158fc846895ea4081b7e2891c3c6b5e0/docs/platform-specification.md#system-and-ownership)
+and inclusion in one does not register a capability in the other.
 
 ## What belongs where
 
