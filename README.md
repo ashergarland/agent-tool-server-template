@@ -135,6 +135,12 @@ truthfulness. Do not copy Platform test suites into this repository.
 consumer, imports its public API, launches the installed stdio entrypoint, and invokes
 `inspect_text`. It publishes nothing and deletes its temporary artifacts.
 
+The release workflow opts into `smoke_packed_tarball`. To test a prebuilt package, run
+`npm run package:smoke -- --tarball <path-to-package.tgz>` with `tar` available. The script
+inspects and installs a copy of those bytes without rebuilding. It rechecks both files and, when
+`ATP_SMOKE_INTEGRITY_FILE` points to a new absolute file, records the verified SHA-512 integrity
+after the MCP checks pass. Keep this behavior when customizing the template.
+
 `npm run artifact:conformance` applies the Platform Local Artifact Execution Contract v1 to the same
 packed tarball. It prepares the archive in fresh temporary consumer roots with the released runtime
 materializer and `runNpmLocalArtifactConformance`. It checks the immutable layout, integrity,
