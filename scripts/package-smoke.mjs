@@ -177,7 +177,10 @@ const main = async () => {
       });
       assert(listing.status === 0, 'Cannot inspect supplied package');
       const paths = listing.stdout.trimEnd().split(/\r?\n/u);
-      assert(paths.every((path) => path.startsWith('package/')), 'Invalid package layout');
+      assert(
+        paths.every((path) => path.startsWith('package/')),
+        'Invalid package layout',
+      );
       candidate = {
         name: packageName,
         version: manifest.version,
