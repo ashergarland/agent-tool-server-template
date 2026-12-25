@@ -1,8 +1,9 @@
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
 import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -133,7 +134,16 @@ class McpClient {
   }
 }
 
+const integrity = (bytes) => `sha512-${createHash('sha512').update(bytes).digest('base64')}`;
+
 const main = async () => {
+  const args = process.argv.slice(2);
+  const receipt = process.env['ATP_SMOKE_INTEGRITY_FILE'];
+  const supplied = args.length === 2 && args[0] === '--tarball' && args[1]?.endsWith('.tgz');
+  assert(!args.length || supplied, 'Usage: package-smoke.mjs [--tarball <candidate.tgz>]');
+  if (receipt !== undefined) {
+    assert(supplied && isAbsolute(receipt), 'Invalid smoke receipt request');
+  }
   const manifest = JSON.parse(await readFile(join(repositoryRoot, 'package.json'), 'utf8'));
   const packageName = manifest.name;
   const bins = Object.entries(manifest.bin ?? {});
@@ -150,15 +160,43 @@ const main = async () => {
       'The package consumer must be outside the source checkout',
     );
 
-    runNpm(['run', 'build']);
     const packDirectory = join(temporaryRoot, 'pack');
     await mkdir(packDirectory);
-    const packed = JSON.parse(
-      runNpm(['pack', '--ignore-scripts', '--json', '--pack-destination', packDirectory]),
-    );
-    assert(Array.isArray(packed) && packed.length === 1, 'npm pack returned no single candidate');
-    const candidate = packed[0];
-    assert(candidate.name === packageName, `npm pack selected ${String(candidate.name)}`);
+    let candidate;
+    let tarball;
+    let source;
+    if (supplied) {
+      source = resolve(args[1]);
+      const bytes = await readFile(source);
+      tarball = join(packDirectory, 'candidate.tgz');
+      await writeFile(tarball, bytes, { flag: 'wx' });
+      const listing = spawnSync('tar', ['-tzf', tarball], {
+        encoding: 'utf8',
+        timeout: 30_000,
+        windowsHide: true,
+      });
+      assert(listing.status === 0, 'Cannot inspect supplied package');
+      const paths = listing.stdout.trimEnd().split(/\r?\n/u);
+      assert(
+        paths.every((path) => path.startsWith('package/')),
+        'Invalid package layout',
+      );
+      candidate = {
+        name: packageName,
+        version: manifest.version,
+        integrity: integrity(bytes),
+        files: paths.map((path) => ({ path: path.slice('package/'.length) })),
+      };
+    } else {
+      runNpm(['run', 'build']);
+      const packed = JSON.parse(
+        runNpm(['pack', '--ignore-scripts', '--json', '--pack-destination', packDirectory]),
+      );
+      assert(Array.isArray(packed) && packed.length === 1, 'Expected one packed candidate');
+      candidate = packed[0];
+      assert(candidate.name === packageName, 'Unexpected package name');
+      tarball = join(packDirectory, candidate.filename);
+    }
 
     const packedFiles = candidate.files.map((file) => file.path);
     for (const required of [
@@ -178,7 +216,6 @@ const main = async () => {
       );
     }
 
-    const tarball = join(packDirectory, candidate.filename);
     const consumer = join(temporaryRoot, 'consumer');
     await mkdir(consumer);
     await writeFile(
@@ -256,6 +293,13 @@ const main = async () => {
     assert(client.nonProtocolOutput.length === 0, 'Packed entrypoint wrote non-protocol stdout');
     assert(client.stderr === '', `Packed entrypoint wrote to stderr:\n${client.stderr}`);
 
+    assert(integrity(await readFile(tarball)) === candidate.integrity, 'Tested archive changed');
+    if (source) {
+      assert(integrity(await readFile(source)) === candidate.integrity, 'Input archive changed');
+      if (receipt !== undefined) {
+        await writeFile(receipt, `${candidate.integrity}\n`, { flag: 'wx' });
+      }
+    }
     process.stdout.write(
       `Package smoke passed for ${packageName}@${candidate.version}: ` +
         `${packedFiles.length} files, installed and invoked outside the repository.\n`,
