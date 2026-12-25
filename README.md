@@ -152,8 +152,9 @@ contacted.
 
 ## CI and release
 
-The three workflow callers pin Agent Tool Platform v0.5.0 commit
-`dbbce0130d468aeb8424d616ea504d03550974d4`, matching the exact `0.5.0` runtime and testkit pins:
+CI and Security pin Agent Tool Platform v0.5.0 commit
+`dbbce0130d468aeb8424d616ea504d03550974d4`, matching the exact `0.5.0` runtime and testkit pins.
+The release caller has its own immutable pin for exact archive verification.
 
 - CI runs formatting, lint, typecheck, coverage, build, OpenAPI, metadata, package smoke, and the
   deployment-contract checks on Linux with Node.js 22. Local artifact conformance runs on Linux
@@ -165,7 +166,7 @@ The three workflow callers pin Agent Tool Platform v0.5.0 commit
 Do not publish from this template repository. A new capability must deliberately bootstrap its npm
 package and configure the calling `release.yml` as the npm Trusted Publisher before tag releases.
 See the
-[canonical workflow contract](https://github.com/ashergarland/agent-tool-platform/blob/dbbce0130d468aeb8424d616ea504d03550974d4/docs/capability-workflows.md).
+[canonical workflow contract](https://github.com/ashergarland/agent-tool-platform/blob/572f8f6c5e0659cba27ea95340f3005eac0c35e1/docs/capability-workflows.md).
 
 ## Migrating an existing capability
 
