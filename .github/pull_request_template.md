@@ -2,6 +2,12 @@
 
 <!-- What capability behavior changed and why? -->
 
+## Capability contract (advisory)
+
+- [ ] Before behavior changes, proposed the spec delta and concrete positive and negative acceptance examples; recorded unresolved owner decisions
+- [ ] Verified the examples and synchronized affected spec, examples, configuration, and guidance in this PR; or explained why an internal refactor has no observable impact and identified regression evidence
+- [ ] Recorded affected owners and versions, checks actually run, and remaining gaps
+
 ## Validation
 
 - [ ] Formatting, linting, typechecking, tests/coverage, and build pass
