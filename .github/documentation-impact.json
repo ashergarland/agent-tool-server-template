@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Tool definitions and routing guidance",
+    "owner": "Template maintainers",
+    "paths": ["src/tools/"],
+    "docs": ["docs/capability-specification.md"]
+  },
+  {
+    "name": "Domain logic",
+    "owner": "Template maintainers",
+    "paths": ["src/domain/"],
+    "docs": ["docs/capability-specification.md"]
+  },
+  {
+    "name": "Capability metadata and public entry points",
+    "owner": "Template maintainers",
+    "paths": [
+      "src/capability.ts",
+      "src/manifest.ts",
+      "src/public.ts",
+      "src/stdio.ts",
+      "package.json",
+      "server.json",
+      "examples/central-registry-entry.json",
+      "capability-profiles.json"
+    ],
+    "docs": ["docs/capability-specification.md"]
+  },
+  {
+    "name": "Configuration schema inputs",
+    "owner": "Template maintainers",
+    "paths": ["schemas/"],
+    "docs": ["docs/capability-specification.md"]
+  }
+]
